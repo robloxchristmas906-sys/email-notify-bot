@@ -72,21 +72,16 @@ button:disabled { opacity: .6; }
 <div class="card">
 <h2>📧 Email</h2>
 <p>Оставьте свой адрес электронной почты</p>
-
 <form id="form">
-<input type="email" name="email"
-placeholder="example@mail.com" maxlength="254" required>
-
+<input type="email" name="email" placeholder="example@mail.com" maxlength="254" required>
 <label>
 <input type="checkbox" name="consent" required>
 Я согласен на отправку моего Email владельцу сайта.
 </label>
-
 <button id="btn">Подтвердить</button>
 <p id="result" role="status"></p>
 </form>
 </div>
-
 <script>
 const form = document.getElementById("form");
 const btn = document.getElementById("btn");
@@ -96,27 +91,21 @@ form.addEventListener("submit", async (e) => {
     e.preventDefault();
     btn.disabled = true;
     result.textContent = "Отправка...";
-
     try {
         const data = {
             email: form.email.value,
             consent: form.consent.checked
         };
-
         const response = await fetch("/submit", {
             method: "POST",
-            headers: {"Content-Type": "application/json"},
+            headers: {"Content-Type":"application/json"},
             body: JSON.stringify(data)
         });
-
-        const answer = await response.json();
-
+        await response.json();
         result.textContent = response.ok
             ? "✅ Email успешно отправлен!"
             : "❌ Не удалось отправить. Попробуйте позже.";
-
         if (response.ok) form.reset();
-
     } catch (error) {
         result.textContent = "Ошибка соединения.";
     } finally {
@@ -132,11 +121,9 @@ form.addEventListener("submit", async (e) => {
 def home():
     return render_template_string(HTML)
 
-
 @app.route("/submit", methods=["POST"])
 def submit():
     data = request.get_json(silent=True) or {}
-
     email = data.get("email", "")
     consent = data.get("consent")
 
@@ -144,11 +131,7 @@ def submit():
         return jsonify(error="Invalid email"), 400
 
     email = email.strip()
-
-    if not re.fullmatch(
-        r"[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}",
-        email
-    ):
+    if not re.fullmatch(r"[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}", email):
         return jsonify(error="Invalid email"), 400
 
     if consent is not True:
@@ -166,25 +149,17 @@ def submit():
             },
             timeout=10
         )
-
         result = response.json()
-
         if not response.ok or not result.get("ok"):
             return jsonify(error="Telegram error"), 502
-
     except requests.RequestException:
         return jsonify(error="Connection error"), 502
 
     return jsonify(success=True)
 
-
 @app.errorhandler(413)
 def too_large(error):
     return jsonify(error="Request too large"), 413
 
-
 if __name__ == "__main__":
-    app.run(
-        host="0.0.0.0",
-        port=int(os.environ.get("PORT", 10000))
-    )
+    app.run(host="0.0.0.0", port=int(os.environ.get("PORT", 10000)))
